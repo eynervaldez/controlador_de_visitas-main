@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Visitas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Contador de Visitas</h1>
+            <p class="subtitle">Bienvenido/a :), gestiona y mira tus visitas aquí.</p>
+        </header>
+
+        <!-- Mensajes flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <main class="main-content">
+            <!-- Estadísticas principales -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h2>Visitas Totales</h2>
+                    <div class="stat-number">{{ visitas }}</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h2>Reinicios</h2>
+                    <div class="stat-number">{{ reinicios }}</div>
+                </div>
+            </div>
+
+            <!-- Controles Nivel 2 -->
+            <div class="controls-section">
+                <h3>Acciones Rápidas!</h3>
+                <div class="button-group">
+                    <form method="POST" action="{{ url_for('incrementar') }}" class="inline-form">
+                        <button type="submit" class="btn btn-success">
+                            Incrementar +2
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('reiniciar') }}" class="inline-form">
+                        <button type="submit" class="btn btn-warning" 
+                                onclick="return confirm('¿Estás seguro de que quieres reiniciar el contador?')">
+                            Reiniciar a 0
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Formulario Nivel 3 -->
+            <div class="form-section">
+                <h3>Perzonalizar aumento de visitas</h3>
+                <form method="POST" action="{{ url_for('aumentar') }}" class="custom-form">
+                    <div class="form-group">
+                        <label for="cantidad">Cantidad a aumentar:</label>
+                        <input type="number" 
+                               id="cantidad" 
+                               name="cantidad" 
+                               min="1" 
+                               max="1000" 
+                               required 
+                               placeholder="Ingresa un número">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        Aumentar Visitas
+                    </button>
+                </form>
+            </div>
+
+            <!-- Acciones de sesión -->
+            <div class="session-section">
+                <h3>Gestión de Sesión</h3>
+                <div class="button-group">
+                    <a href="{{ url_for('destruir_sesion') }}" 
+                       class="btn btn-danger"
+                       onclick="return confirm('¿Estás seguro de que quieres destruir toda la sesión?')">
+                        Destruir Sesión
+                    </a>
+                </div>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="info-section">
+                <h3>Información</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Estado de la sesión:</strong>
+                        {% if session %}
+                            <span class="status active">Activa</span>
+                        {% else %}
+                            <span class="status inactive">Inactiva</span>
+                        {% endif %}
+                    </div>
+                    <div class="info-item">
+                        <strong>Visitas actuales:</strong>
+                        <span class="highlight">{{ visitas }}</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Veces reiniciado:</strong>
+                        <span class="highlight">{{ reinicios }}</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p><strong>2025 Juan Diego Medina. </strong>Todos los derechos reservados.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Oculta los mensajes flash automáticamente después de 5 segundos
+        setTimeout(function() {
+            const flashMessages = document.querySelectorAll('.flash');
+            flashMessages.forEach(function(message) {
+                message.style.opacity = '0';
+                setTimeout(function() {
+                    message.remove();
+                }, 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
